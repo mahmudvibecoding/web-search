@@ -6,13 +6,20 @@
 
     uv run yahoo.py "toshkent metro"            page 1 (7 results)
     uv run yahoo.py -n 5 "toshkent metro"       pages 1-5, all asked at once
+    uv run yahoo.py --host de "..."             start with another of Yahoo's hosts (de.search.yahoo.com)
     uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "..."
 
 Yahoo's desktop search (search.yahoo.com/search) answers scripts with an empty HTTP 500 or not at all; its mobile page
 (search.yahoo.com/mobile/s) answers with results: 7 a page, page n starting at result b = 7(n - 1) + 1, so pages don't
 depend on each other. The results are Bing's. Each result is given with its page, title, url (the address inside
 Yahoo's redirect link), yahooUrl (that link), site, displayUrl, description (HTML, with <b>), favicon and, for a rich
-result, the tabs Yahoo shows under it (name, text, url). A link can be on two pages; repeats are kept.
+result, the tabs Yahoo shows under it (name, text, url), and the host that answered. A link can be on two pages; repeats
+are kept.
+
+Every one of Yahoo's regional hosts has the same mobile page (search, uk, de, fr, ca, au, in, sg, malaysia, hk, tw, es,
+it, br .search.yahoo.com), each with its own ranking of the same index. All pages are asked of the first host, so they
+follow one ranking; a page that host fails to give (an error, a refusal, an empty page) is asked of the next host, and
+so on down the list.
 """
 import argparse
 import asyncio
@@ -25,7 +32,9 @@ from urllib.parse import unquote
 from curl_cffi.requests import AsyncSession
 from lxml import html
 
-URL = "https://search.yahoo.com/mobile/s"
+HOSTS = ["search.yahoo.com", "uk.search.yahoo.com", "de.search.yahoo.com", "fr.search.yahoo.com", "ca.search.yahoo.com",
+         "au.search.yahoo.com", "in.search.yahoo.com", "sg.search.yahoo.com", "malaysia.search.yahoo.com",
+         "hk.search.yahoo.com", "tw.search.yahoo.com", "es.search.yahoo.com", "it.search.yahoo.com", "br.search.yahoo.com"]
 IMPERSONATE = "chrome146"
 PER_PAGE = 7
 TARGET = re.compile(r"/RU=([^/]+)/R[KS]=")
@@ -88,30 +97,41 @@ def results_of(r):
     return [result(a) for a in algos], ""
 
 
-async def search(query, pages=1, proxy=None):
-    """[(page, its results)] of pages 1..pages that came, in order"""
+async def search(query, pages=1, proxy=None, hosts=HOSTS):
+    """[(page, the host that gave it, its results)] of pages 1..pages that came, in order"""
     async with AsyncSession(impersonate=IMPERSONATE, proxy=proxy, timeout=60, max_clients=max(10, pages)) as s:
         async def page(p):
             t = time.monotonic()
-            try:
-                got, why = results_of(await s.get(URL, params={"p": query, "b": str(PER_PAGE * (p - 1) + 1)}))
-            except Exception as e:  # noqa: BLE001 - one page's failure leaves the others
-                got, why = None, f"{type(e).__name__}: {e}"
-            say(f"page {p}: {len(got)} results in {time.monotonic() - t:.1f} s" if got else f"page {p}: left out ({why})")
-            return p, got
+            for i, host in enumerate(hosts):
+                try:
+                    r = await s.get(f"https://{host}/mobile/s", params={"p": query, "b": str(PER_PAGE * (p - 1) + 1)})
+                    got, why = results_of(r)
+                except Exception as e:  # noqa: BLE001 - the next host is asked instead
+                    got, why = None, f"{type(e).__name__}: {e}"
+                if got:
+                    say(f"page {p}: {len(got)} results from {host} in {time.monotonic() - t:.1f} s")
+                    return p, host, got
+                say(f"page {p}: {host} gave none ({why})" + ("; asking the next host" if i + 1 < len(hosts) else ""))
+            say(f"page {p}: left out (no host gave it)")
+            return p, None, None
 
         got = await asyncio.gather(*(page(p) for p in range(1, pages + 1)))
-    return [(p, res) for p, res in got if res]
+    return [(p, host, res) for p, host, res in got if res]
 
 
 def main():
     ap = argparse.ArgumentParser(description="Yahoo's first n pages of web results for a query, as JSON")
     ap.add_argument("query")
     ap.add_argument("-n", "--pages", type=int, default=1, help="pages to fetch, all at once (default 1)")
+    ap.add_argument("--host", help="the host to ask first, e.g. de or de.search.yahoo.com (default search.yahoo.com)")
     ap.add_argument("--proxy", help="e.g. socks5h://127.0.0.1:1080 or http://user:pass@host:port")
     a = ap.parse_args()
-    got = asyncio.run(search(a.query, max(1, a.pages), a.proxy))
-    out = [{"page": p, **r} for p, res in got for r in res]
+    hosts = HOSTS
+    if a.host:
+        first = a.host if "." in a.host else ("search.yahoo.com" if a.host in ("us", "www") else f"{a.host}.search.yahoo.com")
+        hosts = [first] + [h for h in HOSTS if h != first]
+    got = asyncio.run(search(a.query, max(1, a.pages), a.proxy, hosts))
+    out = [{"page": p, **r, "host": host} for p, host, res in got for r in res]
     say(f"{len(out)} web results from {len(got)} pages, {len({r['url'] for r in out})} different links")
     print(json.dumps(out, ensure_ascii=False, indent=2))
 
