@@ -7,45 +7,67 @@ proxy.
 
 ## Scripts
 
-| Script | Engine | Index | Per page | Pages | Option |
-|---|---|---|---|---|---|
-| `startpage.py` | Startpage | Google | 10 | 1, then the rest at once | `--raw` |
-| `yahoo_japan.py` | Yahoo Japan | Google | up to 10 | all at once | `--raw` |
-| `yahoo.py` | Yahoo | Bing | 7 | all at once | `--host` |
-| `bing.py` | Bing | Bing | about 10 | 1, then the rest at once | `--market` |
-| `duckduckgo.py` | DuckDuckGo | mostly Bing | 10, then 15 | one by one | |
-| `mailru.py` | Mail.ru | Yandex | 10–12 | all at once | |
+| Script | Engine | Results from | Per page | Pages |
+|---|---|---|---|---|
+| `startpage.py` | Startpage | Google | 10 | in parallel after page 1 |
+| `yahoo_japan.py` | Yahoo Japan | Google | up to 10 | in parallel |
+| `yahoo.py` | Yahoo | Bing | 7 | in parallel |
+| `bing.py` | Bing | Bing | about 10 | in parallel after page 1 |
+| `duckduckgo.py` | DuckDuckGo | mostly Bing | 10, then 15 | one by one |
+| `mailru.py` | Mail.ru | Yandex | 10–12 | in parallel |
 
-- `--raw`: each page as the engine gave it (every block, pagination), untouched.
-- `--host`: Yahoo's regional host to ask first (`de`, `uk`, `sg`…). A page one host fails to give is asked of the next
-  of 14.
-- `--market`: Bing's market (`ru-RU`, `en-US`…). Bing then gives page 1 only.
+Details on each engine are at the top of its script.
 
-Each script's docstring says how it reads its engine.
-
-## Run
-
-Needs [uv](https://docs.astral.sh/uv/). Each script lists its dependencies in its header (PEP 723), and `uv run`
-installs them, and Python 3.10+ if missing, on first use.
+## Install
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh   # or: brew install uv
+git clone https://github.com/mahmudvibecoding/web-search.git
+cd web-search
 ```
 
+[uv](https://docs.astral.sh/uv/) installs Python and the dependencies the first time a script runs.
+
+## Usage
+
 ```bash
-git clone https://github.com/mahmudvibecoding/web-search.git && cd web-search
-uv run startpage.py "pancake recipe"                       # page 1
-uv run startpage.py -n 5 "pancake recipe" > results.json   # pages 1-5
+# first page
+uv run startpage.py "pancake recipe"
+
+# first 5 pages, saved to a file
+uv run startpage.py -n 5 "pancake recipe" > results.json
+
+# through a proxy
 uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "pancake recipe"
 ```
 
-Every script takes `-n`/`--pages` (default 1) and `--proxy` (`socks5h://host:port`, `http://user:pass@host:port`).
+| Option | Scripts | What it does |
+|---|---|---|
+| `-n`, `--pages` | all | pages to fetch (default 1) |
+| `--proxy` | all | proxy URL: `socks5h://host:port`, `http://user:pass@host:port` |
+| `--raw` | startpage, yahoo_japan | each page's data as the engine returned it |
+| `--host` | yahoo | regional host to try first: `de`, `uk`, `sg`… (the other 13 are fallbacks) |
+| `--market` | bing | Bing market: `ru-RU`, `en-US`… (first page only) |
 
 ## Output
 
-- stdout: a JSON array, an object a result: the `page` it came from and the engine's fields (title, link, snippet,
-  display URL…). A link found on two pages is kept on both.
-- stderr: a line a page as it comes (results and seconds, or why it was left out), and the totals.
+Results go to stdout as a JSON array. Each result carries the `page` it came from; the other fields depend on the
+engine. The first result of `uv run duckduckgo.py "pancake recipe"`, snippet shortened:
+
+```json
+{
+  "page": 1,
+  "position": 1,
+  "title": "Good Old-Fashioned Pancakes Recipe (with Video)",
+  "url": "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
+  "ddgUrl": "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
+  "displayUrl": "www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
+  "snippet": "This easy <b>pancake</b> <b>recipe</b> makes delicious, fluffy homemade <b>pancakes</b> from scratch…",
+  "favicon": "https://external-content.duckduckgo.com/ip3/www.allrecipes.com.ico"
+}
+```
+
+Progress goes to stderr, a line per page, so `> results.json` saves only the results.
 
 ## Limits
 
