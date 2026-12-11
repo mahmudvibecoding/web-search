@@ -43,7 +43,7 @@ uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "pancake recipe"
 
 | Option | Scripts | What it does |
 |---|---|---|
-| `-n`, `--pages` | all | pages to fetch (default 1) |
+| `-n` | all | pages to fetch (default 1) |
 | `--proxy` | all | proxy URL: `socks5h://host:port`, `http://user:pass@host:port` |
 | `--raw` | startpage, yahoo_japan | each page's data as the engine returned it |
 | `--host` | yahoo | regional host to try first: `de`, `uk`, `sg`… (the other 13 are fallbacks) |
@@ -62,7 +62,7 @@ engine. The first result of `uv run duckduckgo.py "pancake recipe"`, snippet sho
   "url": "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
   "ddgUrl": "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
   "displayUrl": "www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
-  "snippet": "This easy <b>pancake</b> <b>recipe</b> makes delicious, fluffy homemade <b>pancakes</b> from scratch…",
+  "snippet": "This easy <b>pancake</b> <b>recipe</b> makes delicious, fluffy homemade <b>pancakes</b>…",
   "favicon": "https://external-content.duckduckgo.com/ip3/www.allrecipes.com.ico"
 }
 ```
