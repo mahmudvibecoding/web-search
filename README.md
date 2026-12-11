@@ -10,6 +10,10 @@ Needs [uv](https://docs.astral.sh/uv/). Each script lists its dependencies in it
 installs them, and Python 3.10+ if missing, on first use.
 
 ```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh   # or: brew install uv
+```
+
+```bash
 git clone https://github.com/mahmudvibecoding/web-search.git && cd web-search
 uv run startpage.py "python asyncio"                       # page 1
 uv run startpage.py -n 5 "python asyncio" > results.json   # pages 1-5
