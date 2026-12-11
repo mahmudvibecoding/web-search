@@ -21,7 +21,7 @@ Details on each engine are at the top of its script.
 ## Install
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh   # or: brew install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
 git clone https://github.com/mahmudvibecoding/web-search.git
 cd web-search
 ```
