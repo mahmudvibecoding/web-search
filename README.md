@@ -4,24 +4,6 @@ One-file Python scripts that fetch a search engine's first n pages of web result
 They send plain HTTP requests with a browser's TLS fingerprint ([curl_cffi](https://github.com/lexiforest/curl_cffi)):
 no browser, no API keys.
 
-## Run
-
-Needs [uv](https://docs.astral.sh/uv/). Each script lists its dependencies in its header (PEP 723), and `uv run`
-installs them, and Python 3.10+ if missing, on first use.
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh   # or: brew install uv
-```
-
-```bash
-git clone https://github.com/mahmudvibecoding/web-search.git && cd web-search
-uv run startpage.py "pancake recipe"                       # page 1
-uv run startpage.py -n 5 "pancake recipe" > results.json   # pages 1-5
-uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "pancake recipe"
-```
-
-Every script takes `-n`/`--pages` (default 1) and `--proxy` (`socks5h://host:port`, `http://user:pass@host:port`).
-
 ## Scripts
 
 | Script | Engine | Index | Per page | Pages | Option |
@@ -39,6 +21,24 @@ Every script takes `-n`/`--pages` (default 1) and `--proxy` (`socks5h://host:por
 - `--market`: Bing's market (`ru-RU`, `en-US`…). Bing then gives page 1 only.
 
 Each script's docstring says how it reads its engine.
+
+## Run
+
+Needs [uv](https://docs.astral.sh/uv/). Each script lists its dependencies in its header (PEP 723), and `uv run`
+installs them, and Python 3.10+ if missing, on first use.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh   # or: brew install uv
+```
+
+```bash
+git clone https://github.com/mahmudvibecoding/web-search.git && cd web-search
+uv run startpage.py "pancake recipe"                       # page 1
+uv run startpage.py -n 5 "pancake recipe" > results.json   # pages 1-5
+uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "pancake recipe"
+```
+
+Every script takes `-n`/`--pages` (default 1) and `--proxy` (`socks5h://host:port`, `http://user:pass@host:port`).
 
 ## Output
 
