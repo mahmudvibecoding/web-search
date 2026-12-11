@@ -1,9 +1,9 @@
 # web-search
 
 Web search results from the Google, Bing and Yandex indexes through six search engines, as structured JSON: the first n
-pages for any query, in parallel where the engine allows. Requests are plain HTTP with a real browser's TLS fingerprint
-([curl_cffi](https://github.com/lexiforest/curl_cffi)): no browser, no API keys. Startpage's proof-of-work
-challenge is solved automatically, and every engine works through a proxy.
+pages for any query, in parallel where the engine allows. Requests are plain HTTP with a real browser's TLS fingerprint:
+no browser, no API keys. Startpage's proof-of-work challenge is solved automatically, and every engine works through a
+proxy.
 
 ## Scripts
 
