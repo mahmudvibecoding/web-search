@@ -31,14 +31,9 @@ cd web-search
 ## Usage
 
 ```bash
-# first page
-uv run startpage.py "pancake recipe"
-
-# first 5 pages, saved to a file
-uv run startpage.py -n 5 "pancake recipe" > results.json
-
-# through a proxy
-uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "pancake recipe"
+uv run startpage.py "pancake recipe"                                # first page
+uv run startpage.py -n 5 "pancake recipe" > results.json            # first 5 pages
+uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "pancake recipe"   # through a proxy
 ```
 
 | Option | Scripts | What it does |
