@@ -62,7 +62,7 @@ engine. The first result of `uv run duckduckgo.py "pancake recipe"`, snippet sho
   "url": "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
   "ddgUrl": "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
   "displayUrl": "www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes/",
-  "snippet": "This easy <b>pancake</b> <b>recipe</b> makes delicious, fluffy homemade <b>pancakes</b>…",
+  "snippet": "This easy <b>pancake</b> <b>recipe</b> makes delicious, fluffy…",
   "favicon": "https://external-content.duckduckgo.com/ip3/www.allrecipes.com.ico"
 }
 ```
