@@ -15,9 +15,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh   # or: brew install uv
 
 ```bash
 git clone https://github.com/mahmudvibecoding/web-search.git && cd web-search
-uv run startpage.py "python asyncio"                       # page 1
-uv run startpage.py -n 5 "python asyncio" > results.json   # pages 1-5
-uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "python asyncio"
+uv run startpage.py "pancake recipe"                       # page 1
+uv run startpage.py -n 5 "pancake recipe" > results.json   # pages 1-5
+uv run yahoo.py --proxy socks5h://127.0.0.1:1080 "pancake recipe"
 ```
 
 Every script takes `-n`/`--pages` (default 1) and `--proxy` (`socks5h://host:port`, `http://user:pass@host:port`).
